@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>История Казахстана — Roblox «In This Town» (Все 30 билетов)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23facc15'/><text x='32' y='42' font-size='28' font-weight='bold' text-anchor='middle' fill='%2309090b'>KZ</text></svg>" />
+  <link rel="stylesheet" href="styles.css?v=11" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-cube">KZ</div>
+        <div>
+          <h1>ROBLOX «IN THIS TOWN» — ИСТОРИЯ РК</h1>
+          <p>Все 30 билетов (90 вопросов) • Карты, армии, саспенс-пейсинг</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="control-group">
+          <label for="speedSelect">Темп:</label>
+          <select id="speedSelect">
+            <option value="0.9">0.9x (Саспенс)</option>
+            <option value="1" selected>1.0x (База)</option>
+            <option value="1.15">1.15x (Бодро)</option>
+            <option value="1.3">1.3x (Турбо)</option>
+          </select>
+        </div>
+
+        <button id="toggleMusicBtn" class="pill-btn active" title="Тревожный атмосферный фон">
+          🎵 Фон: ВКЛ
+        </button>
+
+        <button id="toggleSfxBtn" class="pill-btn active" title="Sub-drop / Vine Boom / Oof / Riser">
+          🔊 SFX: ВКЛ
+        </button>
+
+        <button id="toggleAutoBtn" class="pill-btn active" title="Автопереход по вопросам и билетам">
+          🔁 Автоплей: ВКЛ
+        </button>
+
+        <button id="toggleQuizBtn" class="pill-btn" title="Скрыть шпаргалку для устной проверки">
+          🧠 Режим экзамена
+        </button>
+
+        <button id="voiceTestBtn" class="pill-btn" title="Сравнить 3 варианта диктора">
+          🎙️ Голоса
+        </button>
+      </div>
+    </header>
+
+    <div id="voicePanel" class="voice-panel hidden">
+      <span class="vp-label">Тест голосов:</span>
+      <button class="vp-btn" data-sample="audio/samples/sample_brian.mp3">▶ Брайан (Глубокий сторителлер)</button>
+      <button class="vp-btn" data-sample="audio/samples/sample_dmitry.mp3">▶ Дмитрий (Диктор)</button>
+      <button class="vp-btn" data-sample="audio/samples/sample_svetlana.mp3">▶ Светлана (Выразительный)</button>
+      <button id="closeVoicePanel" class="vp-close">✕</button>
+    </div>
+
+    <main class="workspace">
+      <!-- Левая панель: Все 30 билетов + фильтр + поиск -->
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div>
+            <h2>Все 30 билетов</h2>
+            <span id="doneCounter" class="done-counter">Выучено: 0 / 30</span>
+          </div>
+          <button id="playTicketBtn" class="accent-btn">▶ Билет</button>
+        </div>
+
+        <input id="searchInput" class="search-input" type="search" placeholder="Поиск: билет №, Саки, Алаш, 1986..." />
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">Все 30</button>
+          <button class="filter-tab" data-filter="priority">✅ 13–30</button>
+          <button class="filter-tab" data-filter="early">1–12</button>
+        </div>
+
+        <div id="ticketList" class="ticket-list"></div>
+
+        <div class="questions-box">
+          <div class="questions-head">
+            <span id="activeTicketLabel">Билет № 1</span>
+            <button id="markDoneBtn" class="mini-check">☆ Не выучен</button>
+          </div>
+          <div id="questionList" class="question-list"></div>
+        </div>
+      </aside>
+
+      <!-- Центр: Locked 3D Video Viewport + Fullscreen + Управление -->
+      <section class="stage-column">
+        <div id="stageCard" class="stage-card">
+          <div id="threeContainer" class="three-container"></div>
+          <div id="flashOverlay" class="flash-overlay"></div>
+          <div id="tensionVignette" class="tension-vignette"></div>
+          <div class="letterbox-bar top"></div>
+          <div class="letterbox-bar bottom"></div>
+          <div id="speechLayer" class="speech-layer"></div>
+
+          <!-- Кино-заставка вопроса (Scene 0: озвучка названия вопроса) -->
+          <div id="titleSlate" class="title-slate hidden">
+            <div class="ts-kicker" id="tsKicker">БИЛЕТ № 1 • ВОПРОС № 1</div>
+            <div class="ts-title" id="tsTitle">Название вопроса</div>
+            <div class="ts-essence" id="tsEssence">Ключевая суть...</div>
+          </div>
+
+          <!-- Левая доска запоминания (видна в Fullscreen поверх неба) -->
+          <div id="fsMemoryBoard" class="fs-memory-board"></div>
+
+          <!-- Обратный отсчёт проверки памяти -->
+          <div id="recallCountdown" class="recall-countdown hidden">⚡ НАЗОВИ ВСЛУХ: 3...</div>
+
+          <!-- Верхний HUD -->
+          <div class="hud-top">
+            <div class="hud-meta">
+              <span id="hudTicketPill" class="hud-pill">Билет 1 • Вопрос 1</span>
+              <span id="hudEraPill" class="hud-era">Эпоха</span>
+            </div>
+            <div class="hud-right">
+              <div id="popBadge" class="pop-badge">КАДР</div>
+              <button id="fsCornerBtn" class="fs-corner-btn" title="На весь экран (F)">⛶</button>
+            </div>
+          </div>
+
+          <!-- Субтитры и караоке -->
+          <div class="hud-bottom">
+            <div id="factBanner" class="fact-banner"></div>
+            <div id="karaokeBox" class="karaoke-box">
+              Нажми Play, чтобы запустить видео-разбор
+            </div>
+          </div>
+
+          <!-- Плавающая панель в Fullscreen -->
+          <div id="fsControls" class="fs-controls">
+            <button id="fsPrevBtn" class="ctrl-btn">⏮</button>
+            <button id="fsPlayBtn" class="ctrl-btn primary">▶ Играть</button>
+            <button id="fsNextBtn" class="ctrl-btn">⏭</button>
+            <span id="fsTimeReadout" class="fs-time">0:00 / 1:30</span>
+            <div class="fs-progress-wrap"><div id="fsProgressFill" class="progress-fill"></div></div>
+            <button id="fsExitBtn" class="ctrl-btn">✕ Выйти</button>
+          </div>
+
+          <!-- Оверлей старта -->
+          <button id="startOverlay" class="start-overlay" aria-label="Запустить видео-разбор">
+            <div class="play-circle">▶</div>
+            <div class="start-title" id="overlayQuestionTitle">Запустить билет</div>
+            <div class="start-sub" id="overlayDurationSub">3D Roblox + Карты + Саспенс</div>
+          </button>
+        </div>
+
+        <!-- Выделенная доска запоминания под видео (0% перекрытия с 3D-сценой и репликами) -->
+        <div id="memoryBoard" class="memory-dock"></div>
+
+        <!-- Контролы под плеером -->
+        <div class="player-bar">
+          <div class="transport-row">
+            <div class="transport">
+              <button id="prevSceneBtn" class="ctrl-btn" title="Предыдущая сцена (←)">⏮ Сцена</button>
+              <button id="rewind5Btn" class="ctrl-btn" title="Назад на 5 сек (J)">↺ -5с</button>
+              <button id="playPauseBtn" class="ctrl-btn primary" title="Старт / Пауза (Пробел)">▶ Играть</button>
+              <button id="nextSceneBtn" class="ctrl-btn" title="Следующая сцена (→)">Сцена ⏭</button>
+              <button id="jumpRecallBtn" class="ctrl-btn recall-btn" title="Сразу к проверке памяти (R)">⚡ Проверь</button>
+            </div>
+            <div class="right-controls">
+              <div id="timeReadout" class="time-readout">0:00 / 1:30</div>
+              <button id="fullscreenBtn" class="ctrl-btn fs-btn" title="На весь экран (F)">⛶ На весь экран</button>
+            </div>
+          </div>
+
+          <div id="scenePills" class="scene-pills"></div>
+
+          <div id="progressWrap" class="progress-wrap" title="Кликни для перемотки внутри вопроса">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Правая панель: Экзаменационная шпаргалка -->
+      <aside class="study-panel" id="studyPanel">
+        <div class="study-head">
+          <div>
+            <span class="study-kicker" id="studyProgTag">Программа № 1</span>
+            <h2 id="studyTitle">Тема вопроса</h2>
+          </div>
+          <button id="revealBtn" class="reveal-btn">👁 Показать ответ</button>
+        </div>
+
+        <div class="study-content" id="studyContent">
+          <div class="study-block mnemonic">
+            <div class="block-label">🧠 Мнемо-крючок (как запомнить за 3 сек)</div>
+            <p id="studyMnemonic"></p>
+          </div>
+
+          <div class="study-block essence">
+            <div class="block-label">🎯 Суть (для захода в ответ)</div>
+            <p id="studyEssence"></p>
+          </div>
+
+          <div class="study-block facts">
+            <div class="block-label">📌 Факты, даты, имена (обязательно!)</div>
+            <ul id="studyFacts"></ul>
+          </div>
+
+          <div class="study-block result">
+            <div class="block-label">🏁 Итог / Последствие</div>
+            <p id="studyResult"></p>
+          </div>
+
+          <div class="mini-quiz" id="miniQuizBox">
+            <div class="quiz-head">
+              <span class="block-label" style="margin:0;">⚡ Мини-тест на закрепление</span>
+              <span class="quiz-streak" id="quizStreak">🔥 Серия: 0</span>
+            </div>
+            <div class="quiz-prompt" id="quizPrompt">Выбери правильный ответ:</div>
+            <div class="quiz-options" id="quizOptions"></div>
+            <div class="quiz-footer">
+              <span id="quizFeedback" class="quiz-feedback"></span>
+              <button id="nextQuizBtn" class="ctrl-btn" style="padding:4px 10px;font-size:11.5px;">Следующий →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="study-tips">
+          <b>Клавиши:</b> <code>Пробел</code> старт/пауза • <code>F</code> фуллскрин • <code>←/→</code> сцены • <code>↑/↓</code> вопросы
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="data/tickets.js?v=11"></script>
+  <script src="js/map2d.js?v=11"></script>
+  <script src="js/sfx.js?v=11"></script>
+  <script src="js/roblox3d.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
+</body>
+</html>

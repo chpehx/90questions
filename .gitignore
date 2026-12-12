@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.DS_Store
+Thumbs.db
+
+# Legacy draft audio & old timing caches not used by data/tickets.js
+audio/*.mp3
+!audio/*_v3.mp3
+!audio/samples/*.mp3
+data/timings_cache.json
+data/timings_cache_v2.json
